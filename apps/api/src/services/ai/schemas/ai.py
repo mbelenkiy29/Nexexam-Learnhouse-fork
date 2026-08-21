@@ -1,10 +1,11 @@
-from typing import List
+from typing import List, Literal
 from pydantic import BaseModel
 
 
 class StartActivityAIChatSession(BaseModel):
     activity_uuid: str
     message: str
+    mode: Literal["chat", "tutor"] = "chat"
 
 class ActivityAIChatSessionResponse(BaseModel):
     aichat_uuid: str
@@ -16,6 +17,7 @@ class SendActivityAIChatMessage(BaseModel):
     aichat_uuid: str
     activity_uuid: str
     message: str
+    mode: Literal["chat", "tutor"] = "chat"
 
 
 # Streaming response types

@@ -28,6 +28,7 @@ from src.services.ai.schemas.ai import (
     SendActivityAIChatMessage,
     StartActivityAIChatSession,
 )
+from src.services.ai.tutor import activity_assistant_prompt
 from src.services.courses.activities.utils import (
     serialize_activity_text_to_ai_comprehensible_text,
     structure_activity_content_by_type,
@@ -181,14 +182,9 @@ async def ai_start_activity_chat_session(
 
     chat_session = get_chat_session_history()
 
-    message = "You are a helpful Education Assistant, and you are helping a student with the associated Course. "
-    message += "Use the course content provided to answer questions about the course material."
-    message += "For context, this is the Course name: "
-    message += course.name
-    message += " and this is the Lecture name: "
-    message += activity.name
-    message += "."
-    message += "Use your knowledge to help the student if the context is not enough."
+    message = activity_assistant_prompt(
+        course.name, activity.name, chat_session_object.mode
+    )
 
     try:
         response = await ask_ai(
@@ -325,14 +321,9 @@ async def ai_send_activity_chat_message(
 
     chat_session = get_chat_session_history(chat_session_object.aichat_uuid)
 
-    message = "You are a helpful Education Assistant, and you are helping a student with the associated Course. "
-    message += "Use the course content provided to answer questions about the course material."
-    message += "For context, this is the Course name: "
-    message += course.name
-    message += " and this is the Lecture name: "
-    message += activity.name
-    message += "."
-    message += "Use your knowledge to help the student if the context is not enough."
+    message = activity_assistant_prompt(
+        course.name, activity.name, chat_session_object.mode
+    )
 
     try:
         response = await ask_ai(
@@ -492,14 +483,9 @@ async def ai_start_activity_chat_session_stream(
     try:
         chat_session = get_chat_session_history()
 
-        message = "You are a helpful Education Assistant, and you are helping a student with the associated Course. "
-        message += "Use the course content provided to answer questions about the course material."
-        message += "For context, this is the Course name: "
-        message += course.name
-        message += " and this is the Lecture name: "
-        message += activity.name
-        message += "."
-        message += "Use your knowledge to help the student if the context is not enough."
+        message = activity_assistant_prompt(
+            course.name, activity.name, chat_session_object.mode
+        )
     except Exception:
         refund_ai_credit(org.id)
         raise
@@ -541,14 +527,9 @@ async def ai_send_activity_chat_message_stream(
     try:
         chat_session = get_chat_session_history(chat_session_object.aichat_uuid)
 
-        message = "You are a helpful Education Assistant, and you are helping a student with the associated Course. "
-        message += "Use the course content provided to answer questions about the course material."
-        message += "For context, this is the Course name: "
-        message += course.name
-        message += " and this is the Lecture name: "
-        message += activity.name
-        message += "."
-        message += "Use your knowledge to help the student if the context is not enough."
+        message = activity_assistant_prompt(
+            course.name, activity.name, chat_session_object.mode
+        )
     except Exception:
         refund_ai_credit(org.id)
         raise
