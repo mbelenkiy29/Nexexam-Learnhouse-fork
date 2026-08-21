@@ -87,6 +87,18 @@ const nextConfig = {
     ]
   },
   reactStrictMode: false,
+  // Allow the dev server's HMR/RSC endpoints (e.g. /_next/webpack-hmr) to accept
+  // requests that arrive through a public dev tunnel. Without this, Next 15+/16
+  // blocks those cross-origin requests and the page will not hot-reload when
+  // viewed on a tunnel URL. Cloudflare quick tunnels (*.trycloudflare.com) are
+  // allowed by default; add more hosts via LEARNHOUSE_DEV_ALLOWED_ORIGINS
+  // (comma-separated). Dev-only — has no effect on production builds.
+  allowedDevOrigins: [
+    '*.trycloudflare.com',
+    ...(process.env.LEARNHOUSE_DEV_ALLOWED_ORIGINS
+      ? process.env.LEARNHOUSE_DEV_ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)
+      : []),
+  ],
   output: 'standalone',
   images: {
     remotePatterns: [
