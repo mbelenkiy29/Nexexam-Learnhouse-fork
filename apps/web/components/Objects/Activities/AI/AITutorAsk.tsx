@@ -31,6 +31,7 @@ function AITutorAsk({ activity }: AITutorAskProps) {
     <>
       <button
         type="button"
+        data-testid="tutor-open"
         onClick={() => setIsCallOpen(true)}
         style={{
           background:

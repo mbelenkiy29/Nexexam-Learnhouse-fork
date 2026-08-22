@@ -7,8 +7,8 @@ image) and drives the UI with Playwright like a real user. It validates the
 
 It is organized as a **modular, multi-feature** harness: shared infrastructure
 lives in `core/`, and each product area is a self-contained module under
-`features/<area>/`. Assignments is the first module; adding more (courses,
-communities, …) is a copy-the-pattern affair (see below).
+`features/<area>/`. Assignments is the first module; tutor (Zoom-style AI
+meetings) and others follow the same pattern (see below).
 
 ## Architecture
 
@@ -30,6 +30,8 @@ apps/e2e/
         teacher.ts           # TeacherSubmissionsPage / AssignmentEditorPage / GradingModal
       fixtures/              # static test assets (e.g. an upload sample)
       tests/                 # *.spec.ts for this feature
+    tutor/                   # Zoom-style AI tutor meetings (video capture off)
+      api.ts / scenario.ts / pages/call.ts / tests/
   global-setup.ts            # boot self-host + create shared admin/student sessions
   global-teardown.ts         # docker compose down -v on the generated compose file
   playwright.config.ts       # testDir: './features' (auto-discovers every module)
@@ -67,6 +69,7 @@ Run a single module or spec:
 
 ```bash
 bunx playwright test features/assignments         # one feature
+bunx playwright test --project=chromium-tutor     # tutor meetings (no video capture)
 bunx playwright test 06-manual-grading            # one spec by name
 ```
 
@@ -114,6 +117,18 @@ Driven through the UI, verified against the REST API (`features/assignments/veri
 | `21-grading-display` | Student grade display per type: PASS_FAIL→Pass, ALPHABET→A, GPA→4.0 |
 | `22-student-aux` | Hint reveal, reference-document link, due date, attempt counter |
 | `23-anti-copy-paste` | Anti-copy-paste deterrent blocks pasting into a form blank |
+
+## Feature coverage — tutor (3 tests)
+
+Zoom-style AI tutor meetings. Specs skip if the Tutor button is not in the
+running image (nightly still pulls the published image). Playwright **video is
+off** for this module — recording software is not allowed.
+
+| Spec | What it proves |
+| --- | --- |
+| `01-join-and-controls` | Lobby → Join → mute/video/gallery/speaker/leave |
+| `02-chat-and-leave` | In-meeting chat (LLM stream mocked) then Leave |
+| `03-no-recording` | No Record control, no MediaRecorder capture, “not recorded” copy |
 
 Complemented by ~580 fast backend edge-case tests under
 `apps/api/src/tests/services/` (grading math, matching modes, tolerance,
