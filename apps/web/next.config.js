@@ -87,6 +87,17 @@ const nextConfig = {
     ]
   },
   reactStrictMode: false,
+  // Next 16 blocks /_next/* from any Host that is not localhost. Tunnel
+  // previews (Cloudflare, ngrok, localtunnel) send Origin: https://<tunnel>
+  // and otherwise get 403 Unauthorized — SSR HTML plus an invisible loader.
+  allowedDevOrigins: [
+    process.env.NEXT_PUBLIC_LEARNHOUSE_DOMAIN,
+    '*.trycloudflare.com',
+    '*.loca.lt',
+    '*.ngrok.app',
+    '*.ngrok-free.app',
+    '*.ngrok.io',
+  ].filter(Boolean),
   output: 'standalone',
   images: {
     remotePatterns: [
