@@ -1,0 +1,28 @@
+{
+  "name": "LearnHouse",
+  "user": "ubuntu",
+  "install": "bash .cursor/install.sh",
+  "start": "bash .cursor/start.sh",
+  "terminals": [
+    {
+      "name": "api",
+      "description": "FastAPI backend on http://localhost:1338 (dev mode, auto-reload). Runs migrations and seeds the default org + admin (admin@school.dev) on first start.",
+      "command": "export PATH=\"$HOME/.bun/bin:$HOME/.local/bin:$PATH\"; cd apps/api && LEARNHOUSE_DEVELOPMENT_MODE=true uv run python app.py"
+    },
+    {
+      "name": "collab",
+      "description": "Hocuspocus real-time collaboration server on ws://localhost:4000 (required for boards and the collaborative editor).",
+      "command": "export PATH=\"$HOME/.bun/bin:$HOME/.local/bin:$PATH\"; cd apps/collab && bun run start"
+    },
+    {
+      "name": "web",
+      "description": "Next.js frontend on http://localhost:3000 (Turbopack dev server).",
+      "command": "export PATH=\"$HOME/.bun/bin:$HOME/.local/bin:$PATH\"; cd apps/web && bun run next dev --turbopack -p 3000"
+    }
+  ],
+  "ports": [
+    { "name": "web", "port": 3000 },
+    { "name": "api", "port": 1338 },
+    { "name": "collab", "port": 4000 }
+  ]
+}
