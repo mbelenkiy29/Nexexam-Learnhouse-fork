@@ -6,9 +6,11 @@ function PageLoading() {
   return (
     <div className="fixed inset-0 flex items-center justify-center">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
+        // Visible in SSR HTML too — Next 16's default opacity:0 left tunnel
+        // previews looking like a blank white page until client JS hydrated.
+        initial={{ opacity: 1, scale: 1 }}
         animate={{ 
-          opacity: [0, 0.5, 1], 
+          opacity: 1, 
           scale: 1,
           transition: {
             duration: 0.8,

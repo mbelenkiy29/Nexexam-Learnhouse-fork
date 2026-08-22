@@ -222,6 +222,8 @@ async function processStream(
   }
 }
 
+export type ActivityAIChatMode = 'chat' | 'tutor'
+
 /**
  * Start a new AI chat session with streaming response
  */
@@ -229,11 +231,13 @@ export async function startActivityAIChatSessionStream(
   message: string,
   activity_uuid: string,
   access_token: string,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  mode: ActivityAIChatMode = 'chat'
 ): Promise<void> {
   const data = {
     message,
     activity_uuid,
+    mode,
   }
 
   try {
@@ -269,12 +273,14 @@ export async function sendActivityAIChatMessageStream(
   aichat_uuid: string,
   activity_uuid: string,
   access_token: string,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  mode: ActivityAIChatMode = 'chat'
 ): Promise<void> {
   const data = {
     aichat_uuid,
     message,
     activity_uuid,
+    mode,
   }
 
   try {
@@ -300,6 +306,41 @@ export async function sendActivityAIChatMessageStream(
   } catch (error) {
     callbacks.onError(error instanceof Error ? error.message : 'Failed to send message')
   }
+}
+
+function tutorErrorMessage(detail: unknown, fallback: string): string {
+  if (typeof detail === 'string' && detail.trim()) return detail
+  if (detail && typeof detail === 'object' && 'message' in detail) {
+    const message = (detail as { message?: unknown }).message
+    if (typeof message === 'string' && message.trim()) return message
+  }
+  return fallback
+}
+
+/**
+ * Synthesize one AI-tutor reply as ephemeral WAV audio.
+ * Returns null when speech generation is unavailable so the call can continue with captions.
+ */
+export async function speakTutorReply(
+  text: string,
+  activity_uuid: string,
+  access_token: string
+): Promise<Blob | null> {
+  const response = await fetch(`${getAPIUrl()}ai/tutor/speak`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${access_token}`,
+    },
+    body: JSON.stringify({ text, activity_uuid }),
+  })
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ detail: '' }))
+    throw new Error(tutorErrorMessage(errorData.detail, `HTTP error ${response.status}`))
+  }
+
+  return response.blob()
 }
 
 // Editor AI Types and Functions

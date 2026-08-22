@@ -269,6 +269,21 @@ export default async function proxy(req: NextRequest) {
     return response
   }
 
+  // Already tenant-scoped. Next 16 can re-enter this proxy on the rewrite
+  // destination; without this guard /orgs/{slug} is prefixed forever and the
+  // response dies as 431 Request Header Fields Too Large.
+  if (pathname === '/orgs' || pathname.startsWith('/orgs/')) {
+    const response = NextResponse.next()
+    setInstanceCookies(response, instance)
+    return response
+  }
+
+  if (pathname === '/auth' || pathname.startsWith('/auth/')) {
+    const response = NextResponse.next()
+    setInstanceCookies(response, instance)
+    return response
+  }
+
   // -------------------------------------------------------------------------
   // 1b. Legacy /dashboard/* → hub redirects
   //

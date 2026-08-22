@@ -36,7 +36,25 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      // Paths are relative to testDir (`./features`), so this is tutor/ not features/tutor/.
+      testIgnore: ['**/tutor/tests/**'],
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // Tutor meetings are live-only. Never capture Playwright video of the call.
+      name: 'chromium-tutor',
+      testMatch: ['**/tutor/tests/**/*.spec.ts'],
+      use: {
+        ...devices['Desktop Chrome'],
+        video: 'off',
+        permissions: ['camera', 'microphone'],
+        launchOptions: {
+          args: [
+            '--use-fake-ui-for-media-stream',
+            '--use-fake-device-for-media-stream',
+          ],
+        },
+      },
     },
   ],
 })
