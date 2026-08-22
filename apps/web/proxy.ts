@@ -337,7 +337,9 @@ export default async function proxy(req: NextRequest) {
       onOrgHost = resolved.source === 'subdomain' || resolved.source === 'custom-domain'
     }
     if (!onOrgHost) {
-      const response = NextResponse.rewrite(new URL(`${pathname}${search}`, req.url))
+      // Same-path rewrite re-enters this proxy on Next 16 and dies as
+      // "Failed to proxy http://localhost:3000/home". Pass through.
+      const response = NextResponse.next()
       setInstanceCookies(response, instance)
       return response
     }
