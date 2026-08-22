@@ -113,7 +113,6 @@ export const GENERAL_PLANS: Plan[] = [
     features: [
       { label: "1 Course", limitKey: "courses" },
       { label: "10 Members", limitKey: "members" },
-      { label: "Watermark" },
     ],
   },
   {
@@ -133,7 +132,6 @@ export const GENERAL_PLANS: Plan[] = [
       { label: "2 Admin seats", limitKey: "admin_seats" },
       { label: "Standard AI", badge: "1,000 Credits", badgeLimitKey: "ai_credits" },
       { label: "Unlimited Courses" },
-      { label: "No Watermark" },
       { label: "Payments", badge: "0% fees" },
       { label: "Code" },
       { label: "Communities" },
