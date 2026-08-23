@@ -121,7 +121,6 @@ function useContentReady(activityType: string, activitySubType?: string) {
 function EmbedActivityClient({ activityId, courseuuid, orgslug, bgcolor }: EmbedActivityClientProps) {
   const { t } = useTranslation()
   const searchParams = useSearchParams()
-  const showLearnHouseLogo = searchParams.get('showlearnhouselogo') !== 'false'
   const textColor = searchParams.get('textcolor')
 
   const { data: activity, isLoading: activityLoading } = useActivity(activityId)
@@ -190,7 +189,6 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug, bgcolor }: Embed
             {t('embed.visit_activity')}
           </a>
         </div>
-        {showLearnHouseLogo && <PoweredByBadge activityUrl={getActivityUrl()} />}
       </div>
     )
   }
@@ -260,29 +258,6 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug, bgcolor }: Embed
       >
         {renderActivityContent()}
       </div>
-      {showLearnHouseLogo && ready && <PoweredByBadge activityUrl={getActivityUrl()} />}
-    </div>
-  )
-}
-
-function PoweredByBadge({ activityUrl }: { activityUrl: string }) {
-  const handleClick = () => {
-    window.open(activityUrl, '_blank', 'noopener,noreferrer')
-  }
-
-  return (
-    <div className="fixed bottom-4 end-4 z-50">
-      <button
-        onClick={handleClick}
-        className="bg-white/80 backdrop-blur-lg rounded-2xl p-2 light-shadow block cursor-pointer"
-      >
-        <Image
-          src="/lrn.svg"
-          alt="LearnHouse"
-          width={20}
-          height={20}
-        />
-      </button>
     </div>
   )
 }
